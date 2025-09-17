@@ -345,7 +345,7 @@ class OpsForecastCalculator:
             projected_dates = self._calculate_projected_dates(event_data, business_engine, real_dates)
 
             # Persistir resultados
-            self._persist_forecast(bia_code, projected_dates)
+            self._persist_forecast(bia_code, projected_dates, event_data)
 
             # Marcar overrides como usados
             self._mark_overrides_as_used(bia_code, overrides)
@@ -437,7 +437,7 @@ class OpsForecastCalculator:
             'projected_activation_date': projected_activation_date
         }
 
-    def _persist_forecast(self, bia_code: str, projected_dates: Dict[str, str]) -> None:
+    def _persist_forecast(self, bia_code: str, projected_dates: Dict[str, str], event_data: Dict[str, str]) -> None:
         """Persiste los resultados del forecast en la base de datos."""
 
         # Verificar si existe registro
@@ -468,11 +468,15 @@ class OpsForecastCalculator:
             insert_query = """
                 INSERT INTO ops_forecast.forecast
                 (bia_code, projected_preview_date, projected_installation_date,
-                 projected_activation_date, created_by, created_at)
+                 projected_activation_date, created_by, created_at, updated_by, responsible,
+                 card_id)
                 VALUES (%(bia_code)s, %(projected_preview_date)s, %(projected_installation_date)s,
-                        %(projected_activation_date)s, %(created_by)s, CURRENT_TIMESTAMP)
+                        %(projected_activation_date)s, %(created_by)s, CURRENT_TIMESTAMP, %(updated_by)s, 'nicolas.romero@bia.app',
+                         %(card_id)s)
             """
             params = {
+                'card_id': event_data['card_id'],
+                'updated_by': self.config['SCRIPT_VERSION'],
                 'bia_code': bia_code,
                 'created_by': self.config['SCRIPT_VERSION'],
                 **projected_dates
@@ -512,13 +516,14 @@ def main(event_data: Dict[str, Any]) -> Dict[str, Any]:
 if __name__ == '__main__':
     # Ejemplo de uso directo
     sample_data = {
-        "bia_code": "C000005043",
+        "bia_code": "CO0100001610",
         "fecha_ingreso": "2025-06-01",
-        "or": "Enel",
+        "or": "ENEL CUNDINAMARCA",
         "consumo": 11000,
         "tipo_medida": "Directa",
         "ubicacion_medida": "Propiedad horizontal",
-        "flujo": "A-I"
+        "flujo": "A-I",
+        "card_id": 935185640
     }
 
     try:
