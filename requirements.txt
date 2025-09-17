@@ -1,0 +1,22 @@
+# Forecast Calculator Ops - Dependencias
+# Python 3.9+ requerido
+# Script de automatización para calcular fechas proyectadas del pipeline de operaciones
+
+# Autenticación JWT
+PyJWT==2.8.0
+
+# Análisis y manipulación de datos
+pandas==2.1.4
+
+# Base de datos PostgreSQL
+psycopg2-binary==2.9.9
+
+# Peticiones HTTP
+requests==2.31.0
+
+# Manejo de variables de entorno
+python-dotenv==1.0.0
+
+# Opcional: Para desarrollo y debugging
+# pytest==7.4.3
+# pytest-cov==4.1.0
